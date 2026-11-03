@@ -52,8 +52,8 @@ export function MiniBarChart({ data, domain, unit, caption, className }: MiniBar
           );
         })}
       </div>
-
-      <table className="sr-only">
+      {/* Why have this table only for the caption */}
+      {/* <table className="sr-only p-8">
         <caption>{caption}</caption>
         <thead>
           <tr>
@@ -69,7 +69,7 @@ export function MiniBarChart({ data, domain, unit, caption, className }: MiniBar
             </tr>
           ))}
         </tbody>
-      </table>
+      </table> */}
     </div>
   );
 }

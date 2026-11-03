@@ -7,11 +7,6 @@ export interface ImageSpec {
   src?: string;
 }
 
-export interface NavLink {
-  label: string;
-  href: string;
-}
-
 export interface HeroFeature {
   num: string;
   label: string;
@@ -55,24 +50,6 @@ export interface SeriesPoint {
   week: number;
   value: number;
 }
-
-export interface FooterColumn {
-  heading: string;
-  links: NavLink[];
-}
-
-export const primaryNav: NavLink[] = [
-  { label: "Home", href: "/" },
-  { label: "Explore", href: "/explore" },
-  { label: "Programs", href: "/programs" },
-  { label: "Exercises", href: "/exercises" },
-  { label: "My Progress", href: "/progress" },
-];
-
-export const authLinks = {
-  signIn: { label: "Sign in", href: "/signin" },
-  startFree: { label: "Start free", href: "/signup" },
-};
 
 export const hero = {
   eyebrow: "Season 04 — Now training",
@@ -204,35 +181,3 @@ export const squatSeries: SeriesPoint[] = [130, 132.5, 132.5, 135, 137.5, 137.5,
   (value, i) => ({ week: i + 1, value }),
 );
 
-export const footerColumns: FooterColumn[] = [
-  {
-    heading: "TRAIN",
-    links: [
-      { label: "Programs", href: "/programs" },
-      { label: "Exercises", href: "/exercises" },
-      { label: "Explore", href: "/explore" },
-    ],
-  },
-  {
-    heading: "ACCOUNT",
-    links: [
-      { label: "My Progress", href: "/progress" },
-      { label: "Membership", href: "/membership" },
-      { label: "Help center", href: "/help" },
-    ],
-  },
-  {
-    heading: "COMPANY",
-    links: [
-      { label: "About", href: "/about" },
-      { label: "Coaches", href: "/coaches" },
-      { label: "Careers", href: "/careers" },
-    ],
-  },
-];
-
-export const legalLinks: NavLink[] = [
-  { label: "Privacy", href: "/privacy" },
-  { label: "Terms", href: "/terms" },
-  { label: "Accessibility", href: "/accessibility" },
-];

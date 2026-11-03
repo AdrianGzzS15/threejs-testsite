@@ -1,4 +1,4 @@
-/**
+ /**
  * Mutable values shared between the GSAP hero timeline (writer) and the
  * R3F scene (reader). Kept outside React so scrubbing never re-renders.
  */

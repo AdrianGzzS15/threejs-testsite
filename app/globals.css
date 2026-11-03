@@ -26,7 +26,9 @@
   --radius-xs: 4px;
   --radius-sm: 12px;
   --radius-md: 20px;
+  --radius-card: 22px;
   --radius-lg: 28px;
+
 
   --container-page: 85rem; /* 1360px */
 
@@ -210,6 +212,22 @@
 .group:hover .pose-body,
 .group:focus-visible .pose-body {
   animation: pose-rep 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+
+/* ------------------------------------------------------------------
+   Card reveals (RevealObserver.tsx). Put [data-reveal] on a wrapper,
+   not on an element with its own transitions.
+------------------------------------------------------------------- */
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+[data-reveal="in"] {
+  transition:
+    opacity var(--duration-slow) var(--ease-out-expo),
+    transform var(--duration-slow) var(--ease-out-expo);
+  transition-delay: calc(var(--reveal-index, 0) * 60ms);
 }
 
 /* ------------------------------------------------------------------

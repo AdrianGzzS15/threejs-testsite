@@ -4,14 +4,35 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { cx } from "class-variance-authority";
-import { authLinks, primaryNav } from "@/lib/data/home";
+import { authLinks, primaryNav } from "@/lib/data/site";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { MobileMenu } from "./MobileMenu";
 
 const MENU_ID = "mobile-menu";
 
-export function Navbar() {
+const tones = {
+  dark: {
+    header: "border-ink-800 bg-ink-950/90 text-white",
+    link: "text-[#A3A3A3] hover:text-white",
+    linkActive: "text-white shadow-[inset_0_-2px_0_#fff]",
+    iconButton: "text-white hover:bg-ink-850",
+  },
+  light: {
+    header: "border-ink-150 bg-white/90 text-ink-950",
+    link: "text-ink-450 hover:text-ink-950",
+    linkActive: "font-semibold text-ink-950 shadow-[inset_0_-2px_0_#0A0A0A]",
+    iconButton: "text-ink-950 hover:bg-ink-100",
+  },
+};
+
+interface NavbarProps {
+  /** Surface the bar sits on: dark over the home hero, light everywhere else. */
+  tone?: "dark" | "light";
+}
+
+export function Navbar({ tone = "dark" }: NavbarProps) {
+  const t = tones[tone];
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -27,13 +48,13 @@ export function Navbar() {
 
   return (
     <header
-      data-theme="dark"
-      className="sticky top-0 z-50 border-b border-ink-800 bg-ink-950/90 text-white backdrop-blur"
+      data-theme={tone}
+      className={cx("sticky top-0 z-50 border-b backdrop-blur", t.header)}
     >
       <div className="page-container flex h-16 items-center justify-between gap-6">
         <Link
           href="/"
-          className="font-display text-[17px] font-extrabold tracking-[0.34em] text-white"
+          className="font-display text-[17px] font-extrabold tracking-[0.34em]"
         >
           KINETIC
         </Link>
@@ -49,9 +70,7 @@ export function Navbar() {
                     aria-current={active ? "page" : undefined}
                     className={cx(
                       "block px-3 py-[22px] text-sm font-medium leading-5 transition-colors duration-200",
-                      active
-                        ? "text-white shadow-[inset_0_-2px_0_#fff]"
-                        : "text-[#A3A3A3] hover:text-white",
+                      active ? t.linkActive : t.link,
                     )}
                   >
                     {link.label}
@@ -66,20 +85,26 @@ export function Navbar() {
           <button
             type="button"
             aria-label="Search"
-            className="inline-flex size-11 items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-ink-850"
+            className={cx(
+              "inline-flex size-11 items-center justify-center rounded-full transition-colors duration-200",
+              t.iconButton,
+            )}
           >
             <Icon name="search" size={20} />
           </button>
           <Link
             href={authLinks.signIn.href}
-            className="hidden h-11 items-center px-3 text-sm font-medium text-[#A3A3A3] transition-colors duration-200 hover:text-white md:inline-flex"
+            className={cx(
+              "hidden h-11 items-center px-3 text-sm font-medium transition-colors duration-200 md:inline-flex",
+              t.link,
+            )}
           >
             {authLinks.signIn.label}
           </Link>
           <ButtonLink
             href={authLinks.startFree.href}
             intent="primary"
-            tone="dark"
+            tone={tone}
             size="nav"
             className="hidden md:inline-flex"
           >
@@ -92,7 +117,7 @@ export function Navbar() {
             aria-expanded={menuOpen}
             aria-controls={MENU_ID}
             onClick={() => setMenuOpen(true)}
-            className="-mr-2.5 inline-flex size-11 items-center justify-center rounded-full text-white md:hidden"
+            className={cx("-mr-2.5 inline-flex size-11 items-center justify-center rounded-full md:hidden", t.iconButton)}
           >
             <Icon name="menu" size={22} />
           </button>

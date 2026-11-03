@@ -1,8 +1,15 @@
 import Link from "next/link";
-import { footerColumns, legalLinks } from "@/lib/data/home";
+import { compactFooterLinks, footerColumns, legalLinks } from "@/lib/data/site";
 import { Button } from "@/components/ui/Button";
 
-export function Footer() {
+interface FooterProps {
+  /** "full" carries the newsletter and link columns; "compact" is a single row. */
+  variant?: "full" | "compact";
+}
+
+export function Footer({ variant = "full" }: FooterProps) {
+  if (variant === "compact") return <CompactFooter />;
+
   return (
     <footer data-theme="dark" className="overflow-hidden bg-ink-950 text-white">
       <div className="page-container pt-24 lg:pt-32">
@@ -67,6 +74,50 @@ export function Footer() {
                 <Link
                   href={link.href}
                   className="inline-flex min-h-11 items-center px-2 transition-colors duration-200 hover:text-white"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function CompactFooter() {
+  return (
+    <footer data-theme="dark" className="bg-ink-950 text-white">
+      <div className="page-container pb-10 pt-[72px]">
+        <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-6 pb-12">
+          <Link href="/" className="font-display text-xl font-extrabold tracking-[0.34em] text-white">
+            KINETIC
+          </Link>
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-6">
+              {compactFooterLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex min-h-11 items-center text-[15px] text-[#D4D4D4] transition-colors duration-200 hover:text-white"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-ink-800 pt-6 text-[13px]">
+          <p className="text-ink-400">© 2026 KINETIC. All rights reserved.</p>
+          <ul className="flex gap-2">
+            {legalLinks.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="inline-flex min-h-11 items-center px-2 text-[#A3A3A3] transition-colors duration-200 hover:text-white"
                 >
                   {link.label}
                 </Link>

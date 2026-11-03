@@ -3,15 +3,20 @@ import type { SVGProps } from "react";
 export type IconName =
   | "arrow-right"
   | "arrow-up-right"
+  | "chevron-down"
+  | "chevron-right"
   | "search"
   | "play"
   | "menu"
   | "close"
+  | "bookmark"
   | "spinner";
 
 const paths: Record<IconName, React.ReactNode> = {
   "arrow-right": <path d="M5 12h14M13 6l6 6-6 6" />,
   "arrow-up-right": <path d="M7 17 17 7M8 7h9v9" />,
+  "chevron-down": <path d="m6 9 6 6 6-6" />,
+  "chevron-right": <path d="M9 6l6 6l-6 6" />,
   search: (
     <>
       <circle cx="11" cy="11" r="6.5" />
@@ -19,6 +24,7 @@ const paths: Record<IconName, React.ReactNode> = {
     </>
   ),
   play: <path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor" />,
+  bookmark: <path d="M7 4h10v16l-5-3.5L7 20V4Z" />,
   menu: <path d="M4 8h16M4 16h16" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   spinner: <path d="M12 3a9 9 0 1 0 9 9" />,

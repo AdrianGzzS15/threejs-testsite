@@ -9,6 +9,7 @@ const badgeVariants = cva(
         solid: "",
         outline: "border",
         meta: "bg-ink-100 font-mono font-medium text-ink-600",
+        level: "border border-ink-300 text-ink-600",
       },
       tone: {
         light: "",
@@ -19,7 +20,7 @@ const badgeVariants = cva(
       { variant: "solid", tone: "light", className: "bg-ink-950 text-white" },
       { variant: "solid", tone: "dark", className: "bg-white text-ink-950" },
       { variant: "outline", tone: "light", className: "border-ink-950 text-ink-950" },
-      { variant: "outline", tone: "dark", className: "border-ink-300 text-white" },
+      { variant: "outline", tone: "dark", className: "border-ink-450 text-white" },
     ],
     defaultVariants: { variant: "solid", tone: "light" },
   },

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Inter_Tight, JetBrains_Mono } from "next/font/google";
-import SiteLayout from "@/layout";
 import "./globals.css";
 
 const interTight = Inter_Tight({
@@ -37,9 +36,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${interTight.variable} ${inter.variable} ${jetbrains.variable}`}>
-      <body>
-        <SiteLayout>{children}</SiteLayout>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

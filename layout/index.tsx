@@ -1,8 +1,15 @@
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 
+interface SiteLayoutProps {
+  children: React.ReactNode;
+  /** Navbar surface: dark over the home hero, light on content pages. */
+  navTone?: "dark" | "light";
+  footer?: "full" | "compact";
+}
+
 /** Site chrome shared by every page: skip link, header, main landmark, footer. */
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default function SiteLayout({ children, navTone = "dark", footer = "full" }: SiteLayoutProps) {
   return (
     <>
       <a
@@ -11,11 +18,11 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       >
         Skip to content
       </a>
-      <Navbar />
+      <Navbar tone={navTone} />
       <main id="main" tabIndex={-1} className="focus:outline-none">
         {children}
       </main>
-      <Footer />
+      <Footer variant={footer} />
     </>
   );
 }

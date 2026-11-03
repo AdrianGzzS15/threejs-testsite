@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { cx } from "class-variance-authority";
-import { authLinks, type NavLink } from "@/lib/data/home";
+import { authLinks, type NavLink } from "@/lib/data/site";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 

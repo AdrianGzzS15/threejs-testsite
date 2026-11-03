@@ -30,6 +30,7 @@ export const buttonVariants = cva(
       size: {
         lg: "h-14 px-7 text-base",
         md: "h-[52px] px-6 text-base",
+        form: "h-12 px-6 text-base",
         sm: "h-11 px-5 text-sm",
         // 40px visual height; the pseudo-element extends the hit area to 44px.
         nav: "h-10 px-4 text-sm before:absolute before:inset-x-0 before:-inset-y-0.5 before:content-['']",
