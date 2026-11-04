@@ -231,6 +231,20 @@
 }
 
 /* ------------------------------------------------------------------
+   Session panel: fades and rises when its week or day changes.
+------------------------------------------------------------------- */
+@keyframes session-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.session-enter {
+  animation: session-enter var(--duration-base) var(--ease-out-expo);
+}
+
+/* ------------------------------------------------------------------
    Reduced motion: honoured globally.
 ------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {

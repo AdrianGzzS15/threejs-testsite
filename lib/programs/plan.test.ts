@@ -80,10 +80,10 @@ describe("buildWeek", () => {
 
 describe("sessionRows", () => {
 	it.each([
-		["Base", "4 × 5 · RPE 7"],
-		["Build", "5 × 4 · RPE 8"],
-		["Peak", "5 × 3 · RPE 8–9"],
-		["Deload", "3 × 5 · RPE 6"],
+		["Base", "4 x 5 · RPE 7"],
+		["Build", "5 x 4 · RPE 8"],
+		["Peak", "5 x 3 · RPE 8-9"],
+		["Deload", "3 x 5 · RPE 6"],
 		["Test", "Ramp → 3RM · Work to 3RM"],
 	] as const)("fills the main lift dose for %s", (phase, dose) => {
 		expect(sessionRows("Lower strength", phase)[0].dose).toBe(dose);
@@ -91,7 +91,7 @@ describe("sessionRows", () => {
 	});
 
 	it("uses only the load in the power clean dose", () => {
-		expect(sessionRows("Full-body power", "Peak")[1].dose).toBe("5 × 2 · RPE 8–9");
+		expect(sessionRows("Full-body power", "Peak")[1].dose).toBe("5 x 2 · RPE 8-9");
 	});
 
 	it("shares rows between strength days and their test sessions", () => {
@@ -101,15 +101,15 @@ describe("sessionRows", () => {
 
 	it("gives rest days a single optional walk", () => {
 		expect(sessionRows("Rest", "Base")).toEqual([
-			{ block: "—", movement: "Optional walk", dose: "20–40 min, easy", rest: "—" },
+			{ block: "—", movement: "Optional walk", dose: "20-40 min, easy", rest: "—" },
 		]);
 	});
 
 	it("wraps runs in a warm-up and a cool-down", () => {
 		expect(sessionRows("Threshold run", "Peak")).toEqual([
 			{ block: "W", movement: "Dynamic warm-up", dose: "10 min", rest: "—" },
-			{ block: "A", movement: "Threshold run", dose: "5 × 5 min @ threshold", rest: "—" },
-			{ block: "C", movement: "Cool-down walk", dose: "5–10 min", rest: "—" },
+			{ block: "A", movement: "Threshold run", dose: "5 x 5 min @ threshold", rest: "—" },
+			{ block: "C", movement: "Cool-down walk", dose: "5-10 min", rest: "—" },
 		]);
 	});
 

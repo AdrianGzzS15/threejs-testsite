@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { programs, getProgram } from "@/lib/data/programs";
 import ProgramDetailView from "@/views/programs/detail";
 import { getProgramDetail } from "@/lib/data/programDetails";
-import { parseWeek } from "@/lib/programs/query";
+import { parseWeek, parseDay } from "@/lib/programs/query";
 
 export function generateStaticParams() {
   return programs.map(({ slug }) => ({ slug }));
@@ -26,11 +26,21 @@ export async function generateMetadata({ params }: PageProps<"/programs/[slug]">
   };
 }
 
+// Blocking navigations are fine here: loading.tsx covers the wait for searchParams.
+export const instant = false;
 
-export default async function Page({ params }: PageProps<"/programs/[slug]">) {
+
+export default async function Page({ params, searchParams }: PageProps<"/programs/[slug]">) {
   const { slug } = await params;
   const program = getProgram(slug);
   if (!program) notFound();
+
+
   const detail = getProgramDetail(slug);
-  return <ProgramDetailView program={program} detail={detail} />;
+  const query = await searchParams;
+  const week = parseWeek(query.week, detail?.weeks ?? 0);
+  const day = parseDay(query.day);
+
+
+  return <ProgramDetailView program={program} detail={detail} week={week} day={day} />;
 }

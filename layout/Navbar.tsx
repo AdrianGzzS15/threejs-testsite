@@ -59,7 +59,7 @@ export function Navbar({ tone = "dark" }: NavbarProps) {
           KINETIC
         </Link>
 
-        <nav aria-label="Primary" className="hidden md:block">
+        <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center">
             {primaryNav.map((link) => {
               const active = isActive(link.href);
@@ -81,7 +81,7 @@ export function Navbar({ tone = "dark" }: NavbarProps) {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1 md:gap-2">
+        <div className="flex items-center gap-1 lg:gap-2">
           <button
             type="button"
             aria-label="Search"
@@ -95,7 +95,7 @@ export function Navbar({ tone = "dark" }: NavbarProps) {
           <Link
             href={authLinks.signIn.href}
             className={cx(
-              "hidden h-11 items-center px-3 text-sm font-medium transition-colors duration-200 md:inline-flex",
+              "hidden h-11 items-center px-3 text-sm font-medium transition-colors duration-200 lg:inline-flex",
               t.link,
             )}
           >
@@ -106,7 +106,7 @@ export function Navbar({ tone = "dark" }: NavbarProps) {
             intent="primary"
             tone={tone}
             size="nav"
-            className="hidden md:inline-flex"
+            className="hidden lg:inline-flex"
           >
             {authLinks.startFree.label}
           </ButtonLink>
@@ -117,7 +117,7 @@ export function Navbar({ tone = "dark" }: NavbarProps) {
             aria-expanded={menuOpen}
             aria-controls={MENU_ID}
             onClick={() => setMenuOpen(true)}
-            className={cx("-mr-2.5 inline-flex size-11 items-center justify-center rounded-full md:hidden", t.iconButton)}
+            className={cx("-mr-2.5 inline-flex size-11 items-center justify-center rounded-full lg:hidden", t.iconButton)}
           >
             <Icon name="menu" size={22} />
           </button>

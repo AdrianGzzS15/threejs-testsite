@@ -240,5 +240,12 @@ export const programDetailCopy = {
 	kitTitle: "You'll need",
 	faqTitle: "Questions",
 	relatedTitle: "Pairs well with",
-	comingSoon: "Detailed plan coming soon",
+	comingSoon: { title: "Detailed plan coming soon", action: "Browse all programs" },
+	notFound: {
+		metaTitle: "Program not found — KINETIC",
+		eyebrow: "404",
+		title: "Program not found.",
+		body: "This program doesn't exist or has moved. Every current block is on the Programs page.",
+		action: "Back to programs",
+	},
 };

@@ -46,18 +46,18 @@ export function buildWeek(detail: Pick<ProgramDetail, "phases">, week: number): 
 
 /** Sets and load by phase (§D). Programs using other phases have no session rules yet. */
 const PHASE_DOSE: Partial<Record<Phase, { sets: string; load: string }>> = {
-  Base: { sets: "4 × 5", load: "RPE 7" },
-  Build: { sets: "5 × 4", load: "RPE 8" },
-  Peak: { sets: "5 × 3", load: "RPE 8–9" },
-  Deload: { sets: "3 × 5", load: "RPE 6" },
+  Base: { sets: "4 x 5", load: "RPE 7" },
+  Build: { sets: "5 x 4", load: "RPE 8" },
+  Peak: { sets: "5 x 3", load: "RPE 8-9" },
+  Deload: { sets: "3 x 5", load: "RPE 6" },
   Test: { sets: "Ramp → 3RM", load: "Work to 3RM" },
 };
 
 /** Dose of the main row for runs and long efforts (§E). */
 const RUN_DOSE: Partial<Record<string, string>> = {
   "Zone 2 run": "Conversational pace, HR zone 2",
-  "Tempo intervals": "3 × 8 min @ 10K pace − 15 s",
-  "Threshold run": "5 × 5 min @ threshold",
+  "Tempo intervals": "3 x 8 min @ 10K pace − 15 s",
+  "Threshold run": "5 x 5 min @ threshold",
   "Long effort": "Run or row, steady, last 10 min faster",
   "Easy run": "Very easy, legs fresh for Saturday",
   "10K time trial": "Even splits, kick last 1 km",
@@ -84,37 +84,37 @@ export function sessionRows(session: string, phase: Phase): SessionRow[] {
     case "Lower strength":
     case "Squat 3RM test":
       return [
-        row("A", "Barbell back squat", main, "2–3 min"),
-        row("B", "Romanian deadlift", "3 × 8 · RPE 7", "2 min"),
-        row("C1", "Bulgarian split squat", "3 × 8 / side", "60 s"),
-        row("C2", "Dead bug", "3 × 8 / side", "60 s"),
-        row("D", "Sled push", "6 × 20 m", "90 s"),
+        row("A", "Barbell back squat", main, "2-3 min"),
+        row("B", "Romanian deadlift", "3 x 8 · RPE 7", "2 min"),
+        row("C1", "Bulgarian split squat", "3 x 8 / side", "60 s"),
+        row("C2", "Dead bug", "3 x 8 / side", "60 s"),
+        row("D", "Sled push", "6 x 20 m", "90 s"),
       ];
     case "Upper strength":
     case "Bench & pull test":
       return [
-        row("A", "Bench press", main, "2–3 min"),
-        row("B", "Weighted pull-up", "4 × 4–6", "2 min"),
-        row("C1", "Single-arm DB row", "3 × 10 / side", "60 s"),
-        row("C2", "Landmine press", "3 × 8 / side", "60 s"),
-        row("D", "Farmer's carry", "4 × 40 m", "60 s"),
+        row("A", "Bench press", main, "2-3 min"),
+        row("B", "Weighted pull-up", "4 x 4-6", "2 min"),
+        row("C1", "Single-arm DB row", "3 x 10 / side", "60 s"),
+        row("C2", "Landmine press", "3 x 8 / side", "60 s"),
+        row("D", "Farmer's carry", "4 x 40 m", "60 s"),
       ];
     case "Full-body power":
       return [
-        row("A", "Box jump", "5 × 3", "Full"),
-        row("B", "Hang power clean", `5 × 2 · ${dose.load}`, "2 min"),
-        row("C", "Kettlebell swing", "10 × 10 EMOM"),
-        row("D", "Pallof press", "3 × 10 / side", "45 s"),
+        row("A", "Box jump", "5 x 3", "Full"),
+        row("B", "Hang power clean", `5 x 2 · ${dose.load}`, "2 min"),
+        row("C", "Kettlebell swing", "10 x 10 EMOM"),
+        row("D", "Pallof press", "3 x 10 / side", "45 s"),
       ];
     case "Mobility":
       return [
-        row("A", "Hip 90/90 switch", "2 × 8 / side"),
-        row("B", "Thoracic open book", "2 × 6 / side"),
-        row("C", "Couch stretch", "2 × 60 s / side")
+        row("A", "Hip 90/90 switch", "2 x 8 / side"),
+        row("B", "Thoracic open book", "2 x 6 / side"),
+        row("C", "Couch stretch", "2 x 60 s / side")
       ];
     case "Rest":
       return [
-        row("—", "Optional walk", "20–40 min, easy")
+        row("—", "Optional walk", "20-40 min, easy")
       ];
     default: {
       const runDose = RUN_DOSE[session];
@@ -122,7 +122,7 @@ export function sessionRows(session: string, phase: Phase): SessionRow[] {
       return [
         row("W", "Dynamic warm-up", "10 min"),
         row("A", session, runDose),
-        row("C", "Cool-down walk", "5–10 min"),
+        row("C", "Cool-down walk", "5-10 min"),
       ];
     }
   }
