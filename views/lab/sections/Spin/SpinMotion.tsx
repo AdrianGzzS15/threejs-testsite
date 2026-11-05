@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { labState, requestLabFrame } from "@/lib/motion/labState";
-import { prefersReducedMotion } from "@/lib/motion/usePrefersReducedMotion";
+import { prefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 const SpinScene = dynamic(() => import("./SpinScene"), { ssr: false });
 

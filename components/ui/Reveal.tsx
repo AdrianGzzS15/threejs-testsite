@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { useReveal } from "@/lib/motion/useReveal";
+import { useReveal } from "@/hooks/useReveal";
 
 /** Wraps server-rendered content in a scroll reveal. Fully visible without JS. */
 export function Reveal({ children, className }: { children: React.ReactNode; className?: string }) {

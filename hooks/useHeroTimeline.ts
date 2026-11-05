@@ -3,7 +3,7 @@
 import { useEffect, type RefObject } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { heroState, requestHeroFrame } from "./heroState";
+import { heroState, requestHeroFrame } from "@/lib/motion/heroState";
 import { prefersReducedMotion } from "./usePrefersReducedMotion";
 
 /**

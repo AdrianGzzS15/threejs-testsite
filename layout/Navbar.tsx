@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { cx } from "class-variance-authority";
-import { authLinks, primaryNav } from "@/lib/data/site";
+import { authLinks, primaryNav, workoutsLink} from "@/lib/data/site";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { MobileMenu } from "./MobileMenu";
+import { WorkoutsNavLink } from "./WorkoutsNavLink";
 
 const MENU_ID = "mobile-menu";
 
@@ -92,6 +93,8 @@ export function Navbar({ tone = "dark" }: NavbarProps) {
           >
             <Icon name="search" size={20} />
           </button>
+          <WorkoutsNavLink tone={tone} active={isActive(workoutsLink.href)} />
+
           <Link
             href={authLinks.signIn.href}
             className={cx(

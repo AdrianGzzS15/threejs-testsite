@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { cx } from "class-variance-authority";
-import { prefersReducedMotion } from "@/lib/motion/usePrefersReducedMotion";
+import { prefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 // Kept out of the initial bundle; only fetched once every gate below passes.
 const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });

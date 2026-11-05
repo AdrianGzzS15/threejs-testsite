@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { useHeroTimeline } from "@/lib/motion/useHeroTimeline";
+import { useHeroTimeline } from "@/hooks/useHeroTimeline";
 
 /** Client shell for the hero <section>: owns the ref the GSAP timeline pins. */
 export function HeroMotion({ children, className }: { children: React.ReactNode; className?: string }) {

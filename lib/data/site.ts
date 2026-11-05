@@ -23,6 +23,9 @@ export const authLinks = {
   startFree: { label: "Start free", href: "/signup" },
 };
 
+export const workoutsLink: NavLink = { label: "My workouts", href: "/workouts" };
+
+
 export const footerColumns: FooterColumn[] = [
   {
     heading: "TRAIN",
@@ -36,6 +39,7 @@ export const footerColumns: FooterColumn[] = [
     heading: "ACCOUNT",
     links: [
       { label: "My Progress", href: "/progress" },
+      workoutsLink,
       { label: "Membership", href: "/membership" },
       { label: "Help center", href: "/help" },
     ],

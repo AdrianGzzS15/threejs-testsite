@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { prefersReducedMotion } from "@/lib/motion/usePrefersReducedMotion";
+import { prefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /**
  * Lightweight alternative to <Reveal> for card grids: fades every `[data-reveal]`
