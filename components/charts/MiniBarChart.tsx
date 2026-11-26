@@ -9,8 +9,6 @@ interface MiniBarChartProps {
   data: Point[];
   domain: [number, number];
   unit: string;
-  /** Caption for the visually hidden data table. */
-  caption: string;
   className?: string;
 }
 
@@ -18,9 +16,9 @@ const fmt = (v: number) => new Intl.NumberFormat("en", { maximumFractionDigits: 
 
 /**
  * CSS-only bar chart. Each bar is focusable (labelled) and shows its exact value
- * on hover/focus. A visually hidden table carries the full series for screen readers.
+ * on hover/focus.
  */
-export function MiniBarChart({ data, domain, unit, caption, className }: MiniBarChartProps) {
+export function MiniBarChart({ data, domain, unit, className }: MiniBarChartProps) {
   const [min, max] = domain;
   const pct = (v: number) => Math.max(2, ((v - min) / (max - min)) * 100);
 
@@ -52,24 +50,6 @@ export function MiniBarChart({ data, domain, unit, caption, className }: MiniBar
           );
         })}
       </div>
-      {/* Why have this table only for the caption */}
-      {/* <table className="sr-only p-8">
-        <caption>{caption}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Week</th>
-            <th scope="col">Value ({unit})</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((d) => (
-            <tr key={d.label}>
-              <th scope="row">{d.label}</th>
-              <td>{fmt(d.value)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table> */}
     </div>
   );
 }

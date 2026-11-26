@@ -26,7 +26,6 @@ export default function NotFound() {
 				<p className="max-w-[48ch] text-[19px] leading-[1.55] text-ink-300">
 					{copy.body}
 				</p>
-				{/* Your turn: dark primary ButtonLink to /programs, labelled copy.action */}
 				<ButtonLink href="/programs" tone="dark">
 					{copy.action}
 				</ButtonLink>

@@ -43,7 +43,6 @@ export function ProgressTeaser() {
               data={data}
               domain={[120, 145]}
               unit="kg"
-              caption="Back squat estimated one-rep max by week"
               className="mt-10"
             />
 

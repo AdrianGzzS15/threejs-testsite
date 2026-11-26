@@ -61,7 +61,6 @@ export function Header({ query }: { query: ExerciseQuery }) {
 			</div>
 			<nav aria-label="Exercise categories">
 				<ul className="flex flex-wrap gap-2">
-					{/* Your turn: one <li> with a ChipLink per category */}
 					{categories.map((category) => (
 						<li key={category.id}>
 							<ChipLink

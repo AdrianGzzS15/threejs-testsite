@@ -1,7 +1,7 @@
 import { ButtonLink } from "@/components/ui/Button";
 import { programDetailCopy } from "@/lib/data/programDetails";
 import type { Program } from "@/lib/data/programs";
-import { Breadcrumb } from "../Hero/Breadcrumb";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 
 const copy = programDetailCopy.comingSoon;
 

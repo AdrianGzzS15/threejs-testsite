@@ -1,5 +1,5 @@
 import type { ProgramWithDetail } from "@/lib/data/programDetails";
-import { Breadcrumb } from "./Breadcrumb";
+import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ImageSlot } from "@/components/ui/ImageSlot";

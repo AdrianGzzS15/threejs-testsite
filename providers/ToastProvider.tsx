@@ -1,8 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, createContext, useEffect, useState } from "react";
+import {
+	type ReactNode,
+	createContext,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { Icon } from "@/components/ui/Icon";
+import { cx } from "class-variance-authority";
 
 const DISMISS_MS = 4000;
 
@@ -21,23 +28,42 @@ export const ToastContext = createContext<((toast: ToastInput) => void) | null>(
 
 export function ToastProvider({ children }: { children: ReactNode }) {
 	const [toast, setToast] = useState<ActiveToast | null>(null);
-	const [paused, setPaused] = useState(false);
+	const [leaving, setLeaving] = useState(false);
+	const [hovered, setHovered] = useState(false);
+	const [focused, setFocused] = useState(false);
+
+	const paused = hovered || focused;
+
+	const returnFocus = useRef<HTMLElement | null>(null);
 
 	function showToast(input: ToastInput) {
-		setPaused(false);
+		setLeaving(false);
 		setToast((previous) => ({ ...input, id: (previous?.id ?? 0) + 1 }));
 	}
 
 	function dismiss() {
-		setPaused(false);
+		setLeaving(true);
+	}
+
+	function close() {
+		if (returnFocus.current?.isConnected) returnFocus.current.focus();
+		returnFocus.current = null;
+		dismiss();
+	}
+
+	function remove() {
 		setToast(null);
+		setLeaving(false);
+		setHovered(false);
+		setFocused(false);
+		returnFocus.current = null;
 	}
 
 	useEffect(() => {
-		if (!toast || paused) return;
-		const timer = setTimeout(() => setToast(null), DISMISS_MS);
+		if (!toast || paused || leaving) return;
+		const timer = setTimeout(() => setLeaving(true), DISMISS_MS);
 		return () => clearTimeout(timer);
-	}, [toast, paused]);
+	}, [toast, paused, leaving]);
 
 	return (
 		<ToastContext value={showToast}>
@@ -50,7 +76,28 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 				{toast && (
 					<div
 						key={toast.id}
-						className="pointer-events-auto flex items-center gap-2 rounded-2xl bg-ink-950 px-[18px] py-[14px] text-sm text-white"
+						onPointerEnter={() => setHovered(true)}
+						onPointerLeave={() => setHovered(false)}
+						onFocus={(event) => {
+							const from = event.relatedTarget;
+							if (
+								from instanceof HTMLElement &&
+								!event.currentTarget.contains(from)
+							)
+								returnFocus.current = from;
+							setFocused(true);
+						}}
+						onBlur={(event) => {
+							if (!event.currentTarget.contains(event.relatedTarget))
+								setFocused(false);
+						}}
+						onAnimationEnd={(event) => {
+							if (leaving && event.target === event.currentTarget) remove();
+						}}
+						className={cx(
+							"pointer-events-auto flex items-center gap-2 rounded-2xl bg-ink-950 px-[18px] py-[14px] text-sm text-white",
+							leaving ? "toast-exit" : "toast-enter",
+						)}
 					>
 						<p>{toast.message}</p>
 						{toast.action && (
@@ -68,7 +115,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 						<button
 							type="button"
 							aria-label="Dismiss notification"
-							onClick={dismiss}
+							onClick={close}
 							className="-my-3 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full"
 						>
 							<Icon name="close" size={18} />

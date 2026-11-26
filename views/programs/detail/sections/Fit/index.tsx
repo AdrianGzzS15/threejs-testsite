@@ -67,7 +67,6 @@ export function Fit({ detail }: { detail: ProgramWithDetail }) {
 						sizes="72px"
 						className="size-[72px] shrink-0"
 					/>
-					{/* Your turn: figcaption (coach.name, coach.role) and blockquote (coach.quote) */}
 					<figcaption>
 						<strong className="block font-semibold">{coach.name}</strong>
 						<span className="text-ink-500">{coach.role}</span>

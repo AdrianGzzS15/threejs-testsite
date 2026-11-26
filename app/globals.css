@@ -240,6 +240,48 @@
   }
 }
 
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes toast-exit {
+  to {
+    opacity: 0;
+  }
+}
+
+.toast-enter {
+  animation: toast-enter var(--duration-base) var(--ease-out-expo);
+}
+
+.toast-exit {
+  animation: toast-exit var(--duration-fast) ease-in forwards;
+}
+
+.check-draw {
+  stroke-dasharray: 24;
+  animation: check-draw var(--duration-base) var(--ease-out-expo);
+}
+
+.fade-in {
+  animation: fade-in var(--duration-fast) var(--ease-out-expo);
+}
+
 .session-enter {
   animation: session-enter var(--duration-base) var(--ease-out-expo);
 }
