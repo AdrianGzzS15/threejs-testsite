@@ -1,8 +1,9 @@
 import type { ProgramWithDetail } from "@/lib/data/programDetails";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { Badge } from "@/components/ui/Badge";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { ImageSlot } from "@/components/ui/ImageSlot";
+import { StartProgramButton } from "./StartProgramButton";
 
 export function Hero({ program }: { program: ProgramWithDetail }) {
 	return (
@@ -60,9 +61,7 @@ export function Hero({ program }: { program: ProgramWithDetail }) {
 								))}
 							</dl>
 							<div className="flex flex-wrap gap-3">
-								<ButtonLink href="/workout" tone="dark" size="lg">
-									Start program
-								</ButtonLink>
+								<StartProgramButton slug={program.slug} />
 								<Button
 									intent="secondary"
 									tone="dark"

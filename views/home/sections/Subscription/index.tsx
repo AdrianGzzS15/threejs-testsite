@@ -18,7 +18,7 @@ export function FinalCta({ price = "[YOUR PRICE]" }: FinalCtaProps) {
           7 days free, then {price} / month. Cancel anytime.
         </p>
         <div className="mt-10 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
-          <ButtonLink href="/signup" intent="primary" tone="light" size="lg">
+          <ButtonLink href="/start" intent="primary" tone="light" size="lg">
             Start free trial
           </ButtonLink>
           <ButtonLink href="/explore" intent="secondary" tone="light" size="lg">

@@ -159,12 +159,12 @@ export const programs: ProgramSummary[] = [
 ];
 
 export const categories: Category[] = [
-  { num: "01", name: "Strength", examples: "Squat · Hinge · Press · Pull", pose: "squat", href: "/exercises/strength" },
-  { num: "02", name: "Conditioning", examples: "Intervals · Carries · Sled · Row", pose: "swing", href: "/exercises/conditioning" },
-  { num: "03", name: "Running", examples: "Easy · Tempo · Hills · Drills", pose: "stride", href: "/exercises/running" },
-  { num: "04", name: "Mobility", examples: "Hips · T-spine · Ankles · Shoulders", pose: "lunge", href: "/exercises/mobility" },
-  { num: "05", name: "Core", examples: "Anti-rotation · Bracing · Flexion", pose: "plank", href: "/exercises/core" },
-  { num: "06", name: "Recovery", examples: "Breathwork · Soft tissue · Walks", pose: "seated", href: "/exercises/recovery" },
+  { num: "01", name: "Strength", examples: "Squat · Hinge · Press · Pull", pose: "squat", href: "/exercises?category=strength" },
+  { num: "02", name: "Conditioning", examples: "Intervals · Carries · Sled · Row", pose: "swing", href: "/exercises?category=conditioning" },
+  { num: "03", name: "Running", examples: "Easy · Tempo · Hills · Drills", pose: "stride", href: "/exercises?category=running-drills" },
+  { num: "04", name: "Mobility", examples: "Hips · T-spine · Ankles · Shoulders", pose: "lunge", href: "/exercises?category=mobility" },
+  { num: "05", name: "Core", examples: "Anti-rotation · Bracing · Flexion", pose: "plank", href: "/exercises?category=core" },
+  { num: "06", name: "Recovery", examples: "Breathwork · Soft tissue · Walks", pose: "seated", href: "/exercises?category=recovery" },
 ];
 
 export const week: DayPlan[] = [

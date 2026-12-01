@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { cx } from "class-variance-authority";
 import { authLinks, type NavLink, workoutsLink } from "@/lib/data/site";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useWorkouts } from "@/hooks/useWorkouts";
+import { useProfile } from "@/hooks/useProfile";
+import { initialsOf } from "@/lib/profile/initials";
 
 interface MobileMenuProps {
 	id: string;
@@ -31,6 +33,8 @@ export function MobileMenu({
 
 	const { workouts } = useWorkouts();
 	const count = workouts.draft.items.length;
+
+	const { profile, ready, dispatch } = useProfile();
 
 	useEffect(() => {
 		const dialog = ref.current;
@@ -110,32 +114,63 @@ export function MobileMenu({
 								<span className="sr-only"> in draft</span>
 							</span>
 						)}
-
-						
 					</Link>
 				</nav>
 
-				<div className="mt-auto flex flex-col gap-3 pb-8 pt-10">
-					<ButtonLink
-						href={authLinks.startFree.href}
-						intent="primary"
-						tone="dark"
-						size="lg"
-						fullWidth
-						onClick={onClose}
-					>
-						{authLinks.startFree.label}
-					</ButtonLink>
-					<ButtonLink
-						href={authLinks.signIn.href}
-						intent="secondary"
-						tone="dark"
-						size="lg"
-						fullWidth
-						onClick={onClose}
-					>
-						{authLinks.signIn.label}
-					</ButtonLink>
+				<div
+					className={cx(
+						"mt-auto flex flex-col gap-3 pb-8 pt-10",
+						!ready && "invisible",
+					)}
+				>
+					{profile.signedIn ? (
+						<>
+							<div className="flex items-center gap-3">
+								<span
+									aria-hidden="true"
+									className="inline-flex size-11 items-center justify-center rounded-full bg-white font-mono text-sm font-medium text-ink-950"
+								>
+									{initialsOf(profile.name)}
+								</span>
+								<span className="font-medium">{profile.name}</span>
+							</div>
+							<Button
+								intent="secondary"
+								tone="dark"
+								size="lg"
+								fullWidth
+								onClick={() => {
+									dispatch({ type: "SIGN_OUT" });
+									onClose();
+								}}
+							>
+								Sign out
+							</Button>
+						</>
+					) : (
+						<>
+							<ButtonLink
+								href={authLinks.startFree.href}
+								intent="primary"
+								tone="dark"
+								size="lg"
+								fullWidth
+								onClick={onClose}
+							>
+								{authLinks.startFree.label}
+							</ButtonLink>
+							<ButtonLink
+								href={authLinks.signIn.href}
+								intent="secondary"
+								tone="dark"
+								size="lg"
+								fullWidth
+								onClick={onClose}
+							>
+								{authLinks.signIn.label}
+							</ButtonLink>
+						</>
+					)}
 				</div>
 			</div>
 		</dialog>

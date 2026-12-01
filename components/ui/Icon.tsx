@@ -12,6 +12,8 @@ export type IconName =
 	| "close"
 	| "bookmark"
 	| "plus"
+	| "check"
+	| "alert"
 	| "spinner";
 
 const paths: Record<IconName, React.ReactNode> = {
@@ -29,6 +31,13 @@ const paths: Record<IconName, React.ReactNode> = {
 	play: <path d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor" />,
 	bookmark: <path d="M7 4h10v16l-5-3.5L7 20V4Z" />,
 	plus: <path d="M12 5v14M5 12h14" />,
+	check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+	alert: (
+		<>
+			<circle cx="12" cy="12" r="9" />
+			<path d="M12 7.5v5.5M12 16.5v.01" />
+		</>
+	),
 	menu: <path d="M4 8h16M4 16h16" />,
 	close: <path d="M6 6l12 12M18 6 6 18" />,
 	spinner: <path d="M12 3a9 9 0 1 0 9 9" />,

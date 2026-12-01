@@ -19,11 +19,20 @@ export const primaryNav: NavLink[] = [
 ];
 
 export const authLinks = {
-  signIn: { label: "Sign in", href: "/signin" },
-  startFree: { label: "Start free", href: "/signup" },
+  signIn: { label: "Sign in", href: "/sign-in" },
+  startFree: { label: "Start free", href: "/start" },
 };
 
+/** Content pages reached from Explore; the Explore nav item stays active on them (§I). */
+export const exploreSections = ["/sessions", "/guides", "/coaches"];
+
 export const workoutsLink: NavLink = { label: "My workouts", href: "/workouts" };
+
+/** The signed-in avatar menu. "Sign out" is a button, so it isn't here. */
+export const accountLinks: NavLink[] = [
+  { label: "My Progress", href: "/progress" },
+  workoutsLink,
+];
 
 
 export const footerColumns: FooterColumn[] = [
@@ -40,16 +49,13 @@ export const footerColumns: FooterColumn[] = [
     links: [
       { label: "My Progress", href: "/progress" },
       workoutsLink,
-      { label: "Membership", href: "/membership" },
-      { label: "Help center", href: "/help" },
     ],
   },
   {
     heading: "COMPANY",
     links: [
       { label: "About", href: "/about" },
-      { label: "Coaches", href: "/coaches" },
-      { label: "Careers", href: "/careers" },
+      { label: "Coaches", href: "/explore#coach-title" },
     ],
   },
 ];
@@ -58,7 +64,6 @@ export const compactFooterLinks: NavLink[] = [
   { label: "Programs", href: "/programs" },
   { label: "Exercises", href: "/exercises" },
   { label: "My Progress", href: "/progress" },
-  { label: "Help center", href: "/help" },
   { label: "About", href: "/about" },
 ];
 

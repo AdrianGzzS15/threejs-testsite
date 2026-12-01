@@ -23,7 +23,7 @@ export function WeekPreview() {
             Tell us your goal, schedule and equipment. KINETIC builds the week, then adjusts load from what you actually
             logged.
           </p>
-          <ButtonLink href="/signup" intent="primary" tone="light" size="lg" className="mt-10">
+          <ButtonLink href="/start" intent="primary" tone="light" size="lg" className="mt-10">
             Build my plan
           </ButtonLink>
         </Reveal>

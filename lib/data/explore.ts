@@ -131,7 +131,7 @@ export const trending: ExploreItem[] = [
   },
   {
     id: "engine-builder",
-    href: "/workouts/engine-builder",
+    href: "/sessions/engine-builder",
     kind: "WORKOUT · 30 MIN",
     title: "Engine Builder: 5 × 4 min row intervals",
     meta: "Rower · Intermediate",
@@ -144,7 +144,7 @@ export const trending: ExploreItem[] = [
   },
   {
     id: "single-leg-runners",
-    href: "/workouts/single-leg-runners",
+    href: "/sessions/single-leg-runners",
     kind: "WORKOUT · 25 MIN",
     title: "Single-leg strength for runners",
     meta: "Dumbbells · All levels",
@@ -174,7 +174,7 @@ export const trending: ExploreItem[] = [
 export const quickSessions: QuickSession[] = [
   {
     id: "morning-mobility",
-    href: "/workouts/morning-mobility",
+    href: "/sessions/morning-mobility",
     kind: "WORKOUT · 10 MIN",
     title: "Morning mobility flow",
     meta: "No equipment · All levels",
@@ -187,7 +187,7 @@ export const quickSessions: QuickSession[] = [
   },
   {
     id: "kettlebell-emom",
-    href: "/workouts/kettlebell-emom",
+    href: "/sessions/kettlebell-emom",
     kind: "WORKOUT · 15 MIN",
     title: "Kettlebell EMOM",
     meta: "One kettlebell · Intermediate",
@@ -200,7 +200,7 @@ export const quickSessions: QuickSession[] = [
   },
   {
     id: "core-anti-rotation",
-    href: "/workouts/core-anti-rotation",
+    href: "/sessions/core-anti-rotation",
     kind: "WORKOUT · 12 MIN",
     title: "Core: anti-rotation",
     meta: "Band or cable · All levels",
@@ -213,7 +213,7 @@ export const quickSessions: QuickSession[] = [
   },
   {
     id: "treadmill-hills",
-    href: "/workouts/treadmill-hills",
+    href: "/sessions/treadmill-hills",
     kind: "WORKOUT · 18 MIN",
     title: "Treadmill hill repeats",
     meta: "Treadmill · Intermediate",

@@ -1,7 +1,10 @@
 import type { Workout, WorkoutsState } from "@/lib/types/workout";
+import { clearState, loadState, saveState } from "@/lib/storage/persisted";
 import { createInitialState } from "./seed";
 
-export const STORAGE_KEY = "kinetic.workouts.v1";
+export const STORAGE_KEY = "kinetic.workouts";
+export const STORAGE_VERSION = 1;
+const LEGACY_KEY = "kinetic.workouts.v1";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null;
@@ -25,7 +28,7 @@ function isWorkout(value: unknown): value is Workout {
 	);
 }
 
-function isWorkoutsState(value: unknown): value is WorkoutsState {
+export function isWorkoutsState(value: unknown): value is WorkoutsState {
 	return (
 		isRecord(value) &&
 		value.version === 1 &&
@@ -37,20 +40,26 @@ function isWorkoutsState(value: unknown): value is WorkoutsState {
 
 /** Any problem (no storage, bad JSON, old schema) falls back to the seed. */
 export function loadWorkouts(): WorkoutsState {
-	try {
-		const raw = localStorage.getItem(STORAGE_KEY);
-		const parsed: unknown = raw === null ? null : JSON.parse(raw);
-		return isWorkoutsState(parsed) ? parsed : createInitialState();
-	} catch {
-		return createInitialState();
-	}
+	const fallback = () => migrateLegacy() ?? createInitialState();
+	return loadState(STORAGE_KEY, STORAGE_VERSION, fallback, isWorkoutsState);
 }
 
-/** Storage can be blocked or full. The session still works, it just won't persist. */
 export function saveWorkouts(state: WorkoutsState): void {
+	saveState(STORAGE_KEY, STORAGE_VERSION, state);
+}
+
+/** Before the versioned envelope, state was stored raw under the old key. Read it once, then drop it. */
+function migrateLegacy(): WorkoutsState | null {
+	if (typeof window === "undefined") return null;
 	try {
-		localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+		const raw = localStorage.getItem(LEGACY_KEY);
+		if (raw === null) return null;
+		const parsed: unknown = JSON.parse(raw);
+		clearState(LEGACY_KEY);
+		if (!isWorkoutsState(parsed)) return null;
+		saveWorkouts(parsed);
+		return parsed;
 	} catch {
-		// Nothing useful to do; state stays in memory.
+		return null;
 	}
 }

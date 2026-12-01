@@ -179,8 +179,13 @@ function workSeconds(dose: Dose): number {
 
 /** Sets × (work + rest) per item, plus warm-up, rounded up to a whole minute. */
 export function estimateMinutes(workout: Workout): number {
-	const seconds = workout.items.reduce(
-		(total, { dose }) => total + dose.sets * (workSeconds(dose) + dose.restSec),
+	return estimateDoseMinutes(workout.items.map((item) => item.dose));
+}
+
+/** Same formula for any list of doses; the session resolver reuses it. */
+export function estimateDoseMinutes(doses: Dose[]): number {
+	const seconds = doses.reduce(
+		(total, dose) => total + dose.sets * (workSeconds(dose) + dose.restSec),
 		WARM_UP_SECONDS,
 	);
 	return Math.ceil(seconds / 60);

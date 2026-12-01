@@ -25,6 +25,8 @@ export interface Dose {
 	perSide?: boolean;
 	restSec: number;
 	note?: string;
+	/** Loading instruction from a plan, e.g. "RPE 8" or "Work to 3RM". */
+	load?: string;
 }
 
 export interface ExerciseImage {

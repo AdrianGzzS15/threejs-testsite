@@ -5,16 +5,20 @@ import {
 	type Phase,
 } from "@/lib/data/programDetails";
 import { sessionIntent, sessionRows } from "@/lib/programs/plan";
+import { playerHref } from "@/lib/sessions/params";
 
 const copy = programDetailCopy.plan;
 
 interface SessionPanelProps {
+	slug: string;
 	week: number;
+	/** 0 = Monday. */
+	day: number;
 	plan: DayPlan;
 	phase: Phase;
 }
 
-export function SessionPanel({ week, plan, phase }: SessionPanelProps) {
+export function SessionPanel({ slug, week, day, plan, phase }: SessionPanelProps) {
 	const rows = sessionRows(plan.session, phase);
 
 	return (
@@ -36,7 +40,7 @@ export function SessionPanel({ week, plan, phase }: SessionPanelProps) {
 					{sessionIntent(plan.session)}
 				</p>
 				{plan.session !== "Rest" && (
-					<ButtonLink href="/workout" tone="light" size="sm" leadingIcon="play">
+					<ButtonLink href={playerHref({ kind: "program", slug, week, day })} tone="light" size="sm" leadingIcon="play">
 						{copy.previewLabel}
 					</ButtonLink>
 				)}

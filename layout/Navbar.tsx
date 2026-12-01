@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { cx } from "class-variance-authority";
-import { authLinks, primaryNav, workoutsLink} from "@/lib/data/site";
-import { ButtonLink } from "@/components/ui/Button";
+import { exploreSections, primaryNav, workoutsLink } from "@/lib/data/site";
 import { Icon } from "@/components/ui/Icon";
 import { MobileMenu } from "./MobileMenu";
 import { WorkoutsNavLink } from "./WorkoutsNavLink";
+import { AccountMenu } from "./AccountMenu";
+import { InProgressBanner } from "./InProgressBanner";
 
 const MENU_ID = "mobile-menu";
 
@@ -38,8 +39,9 @@ export function Navbar({ tone = "dark" }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
+  const under = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+    href === "/" ? pathname === "/" : under(href) || (href === "/explore" && exploreSections.some(under));
 
   const closeMenu = () => {
     setMenuOpen(false);
@@ -94,25 +96,9 @@ export function Navbar({ tone = "dark" }: NavbarProps) {
             <Icon name="search" size={20} />
           </button>
           <WorkoutsNavLink tone={tone} active={isActive(workoutsLink.href)} />
+          <AccountMenu tone={tone} />
+          
 
-          <Link
-            href={authLinks.signIn.href}
-            className={cx(
-              "hidden h-11 items-center px-3 text-sm font-medium transition-colors duration-200 lg:inline-flex",
-              t.link,
-            )}
-          >
-            {authLinks.signIn.label}
-          </Link>
-          <ButtonLink
-            href={authLinks.startFree.href}
-            intent="primary"
-            tone={tone}
-            size="nav"
-            className="hidden lg:inline-flex"
-          >
-            {authLinks.startFree.label}
-          </ButtonLink>
           <button
             ref={triggerRef}
             type="button"
@@ -126,6 +112,7 @@ export function Navbar({ tone = "dark" }: NavbarProps) {
           </button>
         </div>
       </div>
+      <InProgressBanner />
 
       <MobileMenu id={MENU_ID} open={menuOpen} onClose={closeMenu} links={primaryNav} isActive={isActive} />
     </header>

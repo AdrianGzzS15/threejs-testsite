@@ -81,7 +81,7 @@ export function Plan({
 			<div className="flex flex-wrap items-start gap-8">
 				<DayList week={week} days={days} day={day} />
 				
-				<SessionPanel week={week} plan={days[day]} phase={phase} key={`${week}-${day}`} />
+				<SessionPanel slug={detail.slug} week={week} day={day} plan={days[day]} phase={phase} key={`${week}-${day}`} />
 
 			</div>
 		</section>

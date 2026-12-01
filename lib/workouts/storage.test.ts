@@ -1,17 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubStorage, stubThrowingStorage } from "@/lib/storage/test-utils";
 import { workoutsReducer } from "./reducer";
 import { createInitialState, seedWorkout } from "./seed";
-import { STORAGE_KEY, loadWorkouts, saveWorkouts } from "./storage";
+import { STORAGE_KEY, STORAGE_VERSION, loadWorkouts, saveWorkouts } from "./storage";
 
-function stubStorage(initial?: string) {
-	const store = new Map<string, string>();
-	if (initial !== undefined) store.set(STORAGE_KEY, initial);
-	vi.stubGlobal("localStorage", {
-		getItem: (key: string) => store.get(key) ?? null,
-		setItem: (key: string, value: string) => store.set(key, value),
-	});
-	return store;
-}
+const LEGACY_KEY = "kinetic.workouts.v1";
+const wrap = (data: unknown) => JSON.stringify({ version: STORAGE_VERSION, data });
 
 describe("workout storage", () => {
 	beforeEach(() => {
@@ -28,43 +22,45 @@ describe("workout storage", () => {
 		expect(state.draft.items).toEqual([]);
 	});
 
-	it("round-trips saved state under the versioned key", () => {
+	it("round-trips saved state in a versioned envelope", () => {
 		const store = stubStorage();
 		const state = workoutsReducer(createInitialState(), {
 			type: "ADD_EXERCISE",
 			slug: "push-up",
 		});
 		saveWorkouts(state);
-		expect(store.has("kinetic.workouts.v1")).toBe(true);
+		expect(JSON.parse(store.get(STORAGE_KEY)!).version).toBe(STORAGE_VERSION);
 		expect(loadWorkouts()).toEqual(state);
 	});
 
 	it.each([
 		["broken JSON", "{nope"],
-		["null", "null"],
-		["a wrong version", JSON.stringify({ ...createInitialState(), version: 2 })],
-		["a missing draft", JSON.stringify({ version: 1, saved: [] })],
-		[
-			"a malformed item",
-			JSON.stringify({
-				...createInitialState(),
-				saved: [{ ...seedWorkout, items: [{ id: "x" }] }],
-			}),
-		],
+		["null data", wrap(null)],
+		["a wrong envelope version", JSON.stringify({ version: 99, data: createInitialState() })],
+		["a wrong state version", wrap({ ...createInitialState(), version: 2 })],
+		["a missing draft", wrap({ version: 1, saved: [] })],
+		["a malformed item", wrap({ ...createInitialState(), saved: [{ ...seedWorkout, items: [{ id: "x" }] }] })],
 	])("falls back to the seed for %s", (_name, stored) => {
-		stubStorage(stored);
+		stubStorage({ [STORAGE_KEY]: stored });
 		expect(loadWorkouts()).toEqual(createInitialState());
 	});
 
+	it("migrates state from the pre-envelope key once", () => {
+		const legacy = workoutsReducer(createInitialState(), { type: "ADD_EXERCISE", slug: "push-up" });
+		const store = stubStorage({ [LEGACY_KEY]: JSON.stringify(legacy) });
+		expect(loadWorkouts()).toEqual(legacy);
+		expect(store.has(LEGACY_KEY)).toBe(false);
+		expect(JSON.parse(store.get(STORAGE_KEY)!).data).toEqual(legacy);
+	});
+
+	it("drops an invalid legacy value and uses the seed", () => {
+		const store = stubStorage({ [LEGACY_KEY]: "{nope" });
+		expect(loadWorkouts()).toEqual(createInitialState());
+		expect(store.has(LEGACY_KEY)).toBe(true); // unparseable: left alone, harmless
+	});
+
 	it("survives storage that throws", () => {
-		vi.stubGlobal("localStorage", {
-			getItem: () => {
-				throw new Error("blocked");
-			},
-			setItem: () => {
-				throw new Error("full");
-			},
-		});
+		stubThrowingStorage();
 		expect(loadWorkouts()).toEqual(createInitialState());
 		expect(() => saveWorkouts(createInitialState())).not.toThrow();
 	});

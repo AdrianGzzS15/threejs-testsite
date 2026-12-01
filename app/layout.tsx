@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { WorkoutsProvider } from "@/providers/WorkoutsProvider";
 import { Inter, Inter_Tight, JetBrains_Mono } from "next/font/google";
-import { ToastProvider } from "@/providers/ToastProvider";
+import { AppProviders } from "@/providers/AppProviders";
 import "./globals.css";
 
 const interTight = Inter_Tight({
@@ -42,9 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 			className={`${interTight.variable} ${inter.variable} ${jetbrains.variable}`}
 		>
 			<body>
-				<WorkoutsProvider>
-  <ToastProvider>{children}</ToastProvider>
-</WorkoutsProvider>
+				<AppProviders>{children}</AppProviders>
 
 			</body>
 		</html>
