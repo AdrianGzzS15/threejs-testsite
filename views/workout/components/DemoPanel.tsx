@@ -14,7 +14,7 @@ export function DemoPanel({ item, className }: { item: SessionItem; className?: 
 	const exercise = item.exerciseSlug ? getExercise(item.exerciseSlug) : undefined;
 
 	return (
-		<div className={cx("flex min-h-[520px] flex-col gap-5 rounded-[28px] border border-ink-800 bg-ink-900 p-6", className)}>
+		<div className={cx("flex min-h-[240px] flex-col gap-5 rounded-[28px] border border-ink-800 bg-ink-900 p-6 sm:min-h-[520px]", className)}>
 			{exercise ? (
 				<>
 					<div role="group" aria-label="Camera angle" className="flex gap-2 self-start">
@@ -36,7 +36,7 @@ export function DemoPanel({ item, className }: { item: SessionItem; className?: 
 						tone="#262626"
 						caption={`${view} view`}
 						rounded="rounded-[20px]"
-						className="min-h-[320px] flex-1"
+						className="min-h-[200px] flex-1 sm:min-h-[320px]"
 					/>
 					<ul aria-label="Cues" className="flex flex-wrap gap-2">
 						{exercise.cues.map((cue) => (

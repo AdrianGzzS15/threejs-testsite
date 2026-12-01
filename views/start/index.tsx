@@ -6,6 +6,7 @@ import { cx } from "class-variance-authority";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useEnroll } from "@/hooks/useEnroll";
+import { useExitTransition } from "@/hooks/useExitTransition";
 import { useProfile } from "@/hooks/useProfile";
 import type { Option } from "@/lib/data/explore";
 import { type DaysPerWeek, type Experience, type MainGoal, daysOptions, experienceOptions, goalOptions } from "@/lib/data/programs";
@@ -86,13 +87,26 @@ export default function StartView({ step }: { step: Step }) {
 	const answers = complete(draft) ?? profile.onboarding ?? null;
 	const shown: Step = step === 4 && answers ? 4 : (([1, 2, 3] as const).find((s) => s < step && !stepValid(draft, s)) ?? step);
 
+	// §L: forward steps slide out left and in from the right; Back mirrors it.
+	const [dir, setDir] = useState<{ from: Step; sign: 1 | -1 }>({ from: shown, sign: 1 });
+	if (dir.from !== shown) setDir({ from: shown, sign: shown > dir.from ? 1 : -1 });
+	const transition = useExitTransition(shown);
+	const visible = transition.shown;
+	const motion = {
+		className: transition.exiting ? "step-out" : "step-in",
+		style: { "--step-dir": dir.sign } as React.CSSProperties,
+		onAnimationEnd: transition.onAnimationEnd,
+		inert: transition.exiting || undefined,
+	};
+
+	// Focus follows the step that is on screen, once it has slid in.
 	useEffect(() => {
 		if (firstRender.current) {
 			firstRender.current = false;
 			return;
 		}
 		headingRef.current?.focus();
-	}, [shown]);
+	}, [visible]);
 
 	const go = (to: Step) => router.push(`/start?step=${to}`, { scroll: false });
 	const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
@@ -110,10 +124,15 @@ export default function StartView({ step }: { step: Step }) {
 	// Wait for the saved profile before deciding whether a reloaded result page has answers.
 	if (step === 4 && !ready) return <div className="min-h-[70vh]" aria-busy="true" />;
 
-	if (shown === 4 && answers) {
+	if (visible === 4 && answers) {
 		const program = matchProgram(answers);
 		return (
-			<section aria-labelledby="start-title" className="mx-auto flex w-full max-w-[720px] flex-col gap-8 px-4 pb-24 pt-20 sm:px-8">
+			<section
+				key={visible}
+				aria-labelledby="start-title"
+				{...motion}
+				className={cx(motion.className, "mx-auto flex w-full max-w-[720px] flex-col gap-8 px-4 pb-24 pt-20 sm:px-8")}
+			>
 				<p className="eyebrow text-ink-500">Your match</p>
 				<h1 id="start-title" ref={headingRef} tabIndex={-1} className="font-display text-[clamp(40px,6vw,72px)] font-extrabold leading-[0.95] tracking-[-0.045em] focus:outline-none">
 					We recommend {program.name}
@@ -139,77 +158,79 @@ export default function StartView({ step }: { step: Step }) {
 	const titles: Record<Step, string> = { 1: "Your goal", 2: "Your schedule", 3: "Your equipment", 4: "Your match" };
 
 	return (
-		<section aria-labelledby="start-title" className="mx-auto flex w-full max-w-[720px] flex-col gap-10 px-4 pb-24 pt-20 sm:px-8">
-			<div className="flex flex-col gap-4">
-				<p className="eyebrow text-ink-500">
-					Step {shown} of 3
-				</p>
-				<ol aria-hidden="true" className="grid grid-cols-3 gap-2">
-					{[1, 2, 3].map((s) => (
-						<li key={s} className={cx("h-1 rounded-full", s <= shown ? "bg-ink-950" : "bg-ink-150")} />
-					))}
-				</ol>
+		<section aria-labelledby="start-title" className="mx-auto flex w-full max-w-[720px] flex-col gap-4 overflow-x-clip px-4 pb-24 pt-20 sm:px-8">
+			<p className="eyebrow text-ink-500">
+				Step {Math.min(shown, 3)} of 3
+			</p>
+			<ol aria-hidden="true" className="grid grid-cols-3 gap-2">
+				{[1, 2, 3].map((s) => (
+					<li key={s} className={cx("h-1 rounded-full", s <= shown ? "bg-ink-950" : "bg-ink-150")} />
+				))}
+			</ol>
+
+			{/* Heading and fields slide together; the progress bar above stays put. */}
+			<div key={visible} {...motion} className={cx(motion.className, "flex flex-col gap-10")}>
 				<h1 id="start-title" ref={headingRef} tabIndex={-1} className="font-display text-[clamp(40px,6vw,72px)] font-extrabold leading-[0.95] tracking-[-0.045em] focus:outline-none">
-					{titles[shown]}
+					{titles[visible]}
 				</h1>
-			</div>
 
-			<form onSubmit={onSubmit} className="flex flex-col gap-10">
-				{shown === 1 && <Choices legend="What's your main goal?" name="goal" options={goalOptions} value={draft.goal} onPick={(goal) => update({ goal })} />}
-				{shown === 2 && (
-					<>
-						<Choices
-							legend="How many days a week can you train?"
-							name="days"
-							options={daysOptions}
-							value={draft.days ? (String(draft.days) as `${DaysPerWeek}`) : undefined}
-							onPick={(days) => update({ days: Number(days) as DaysPerWeek })}
-						/>
-						<Choices
-							legend="How long have you been training consistently?"
-							name="experience"
-							options={experienceOptions}
-							value={draft.experience}
-							onPick={(experience) => update({ experience })}
-						/>
-					</>
-				)}
-				{shown === 3 && (
-					<fieldset className="flex flex-col gap-4">
-						<legend className="mb-4 text-xl font-medium">
-							What equipment do you have? <span className="text-ink-500">Pick at least one.</span>
-						</legend>
-						<div className="grid gap-3 sm:grid-cols-2">
-							{equipmentOptions.map((o) => {
-								const on = draft.equipment.includes(o.value);
-								return (
-									<OptionCard
-										key={o.value}
-										type="checkbox"
-										name="equipment"
-										label={o.label}
-										checked={on}
-										onChange={() => update({ equipment: on ? draft.equipment.filter((e) => e !== o.value) : [...draft.equipment, o.value] })}
-									/>
-								);
-							})}
-						</div>
-					</fieldset>
-				)}
-
-				<div className="flex items-center justify-between gap-4">
-					{shown > 1 ? (
-						<Button intent="ghost" onClick={() => go((shown - 1) as Step)}>
-							Back
-						</Button>
-					) : (
-						<span />
+				<form onSubmit={onSubmit} className="flex flex-col gap-10">
+					{visible === 1 && <Choices legend="What's your main goal?" name="goal" options={goalOptions} value={draft.goal} onPick={(goal) => update({ goal })} />}
+					{visible === 2 && (
+						<>
+							<Choices
+								legend="How many days a week can you train?"
+								name="days"
+								options={daysOptions}
+								value={draft.days ? (String(draft.days) as `${DaysPerWeek}`) : undefined}
+								onPick={(days) => update({ days: Number(days) as DaysPerWeek })}
+							/>
+							<Choices
+								legend="How long have you been training consistently?"
+								name="experience"
+								options={experienceOptions}
+								value={draft.experience}
+								onPick={(experience) => update({ experience })}
+							/>
+						</>
 					)}
-					<Button type="submit" size="lg" disabled={!stepValid(draft, shown) || (shown === 3 && !ready)}>
-						Continue
-					</Button>
-				</div>
-			</form>
+					{visible === 3 && (
+						<fieldset className="flex flex-col gap-4">
+							<legend className="mb-4 text-xl font-medium">
+								What equipment do you have? <span className="text-ink-500">Pick at least one.</span>
+							</legend>
+							<div className="grid gap-3 sm:grid-cols-2">
+								{equipmentOptions.map((o) => {
+									const on = draft.equipment.includes(o.value);
+									return (
+										<OptionCard
+											key={o.value}
+											type="checkbox"
+											name="equipment"
+											label={o.label}
+											checked={on}
+											onChange={() => update({ equipment: on ? draft.equipment.filter((e) => e !== o.value) : [...draft.equipment, o.value] })}
+										/>
+									);
+								})}
+							</div>
+						</fieldset>
+					)}
+
+					<div className="flex items-center justify-between gap-4">
+						{visible > 1 ? (
+							<Button intent="ghost" onClick={() => go((visible - 1) as Step)}>
+								Back
+							</Button>
+						) : (
+							<span />
+						)}
+						<Button type="submit" size="lg" disabled={!stepValid(draft, visible) || (visible === 3 && !ready)}>
+							Continue
+						</Button>
+					</div>
+				</form>
+			</div>
 		</section>
 	);
 }

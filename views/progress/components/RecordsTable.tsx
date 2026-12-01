@@ -13,7 +13,7 @@ export function RecordsTable({ records }: { records: PersonalRecord[] }) {
 			{records.length === 0 ? (
 				<p className="text-ink-500">Log a squat, deadlift, bench, pull-up or 5 km run to see records here.</p>
 			) : (
-				<div tabIndex={0} role="region" aria-labelledby="records-title" className="overflow-x-auto">
+				<div tabIndex={0} role="region" aria-label="Personal records table" className="overflow-x-auto">
 					<table className="w-full min-w-[480px] border-collapse text-left">
 						<thead>
 							<tr className="border-b border-ink-950">

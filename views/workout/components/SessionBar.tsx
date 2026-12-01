@@ -46,7 +46,7 @@ export function SessionBar({
 					className="border-ink-700"
 					onClick={() => setConfirming((c) => !c)}
 				>
-					<Icon name="close" /> End session
+					<Icon name="close" />
 				</Button>
 				<div
 					id={panelId}

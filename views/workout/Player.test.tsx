@@ -37,7 +37,11 @@ describe("Player", () => {
 		await user.click(screen.getByRole("button", { name: "Start session" }));
 		await user.type(screen.getByLabelText("Kg, set 1"), "100");
 		await user.type(screen.getByLabelText("Kg, set 2"), "100");
-		await user.click(screen.getByRole("button", { name: "Complete set" }));
+		// [0] is the in-table button; [1] is the phone bar copy (CSS hides one of them per breakpoint).
+		await user.click(screen.getAllByRole("button", { name: "Complete set" })[0]);
+
+		// Step 25: the button that had focus is gone, so focus moves to the next set's reps.
+		expect(document.activeElement).toBe(screen.getByLabelText("Reps, set 2"));
 
 		const rest = screen.getByRole("region", { name: "Rest" });
 		expect(within(rest).getByRole("timer")).toHaveProperty("textContent", "1:00");
@@ -45,7 +49,8 @@ describe("Player", () => {
 		await user.click(within(rest).getByRole("button", { name: "Skip rest" }));
 		expect(screen.queryByRole("region", { name: "Rest" })).toBeNull();
 
-		await user.click(screen.getByRole("button", { name: "Complete set" }));
+		// [0] is the in-table button; [1] is the phone bar copy (CSS hides one of them per breakpoint).
+		await user.click(screen.getAllByRole("button", { name: "Complete set" })[0]);
 
 		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Nice work, athlete.");
 		const tile = (label: string) => screen.getByText(label).nextElementSibling?.textContent; // <dt> then <dd>

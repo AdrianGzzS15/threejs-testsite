@@ -265,6 +265,125 @@
   }
 }
 
+/* ------------------------------------------------------------------
+   Step 23 motion (§L). Exits pair with hooks/useExitTransition.ts:
+   they keep their last frame ("forwards") until the hook swaps content.
+------------------------------------------------------------------- */
+@keyframes exercise-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes exercise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.exercise-out {
+  animation: exercise-out var(--duration-fast) var(--ease-out-expo) forwards;
+}
+
+.exercise-in {
+  animation: exercise-in var(--duration-base) var(--ease-out-expo);
+}
+
+@keyframes check-pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+.check-pop {
+  animation: check-pop var(--duration-base) var(--ease-out-expo);
+}
+
+/* Height via grid rows 0fr→1fr, so the panel needs no measured height. */
+@keyframes panel-open {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@keyframes panel-close {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+.panel-open,
+.panel-close {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.panel-open > *,
+.panel-close > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-open {
+  animation: panel-open var(--duration-base) var(--ease-out-expo);
+}
+
+.panel-close {
+  animation: panel-close var(--duration-fast) var(--ease-out-expo) forwards;
+}
+
+/* Wizard: forward slides out left / in from the right; Back mirrors it. */
+@keyframes step-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--step-dir, 1) * -24px));
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--step-dir, 1) * 24px));
+  }
+}
+
+.step-out {
+  animation: step-out var(--duration-base) var(--ease-out-expo) forwards;
+}
+
+.step-in {
+  animation: step-in var(--duration-base) var(--ease-out-expo);
+}
+
+/* Staggered entrances: set --stagger-index on each element. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    height: 0;
+  }
+}
+
+.rise-in {
+  animation: rise-in var(--duration-slow) var(--ease-out-expo) backwards;
+  animation-delay: calc(var(--stagger-index, 0) * 60ms);
+}
+
+/* Grows once on mount; later height changes (range switch) transition instead. */
+.bar-grow {
+  animation: bar-grow var(--duration-slow) var(--ease-out-expo) backwards;
+  animation-delay: calc(var(--stagger-index, 0) * 30ms);
+  transition: height var(--duration-base) var(--ease-out-expo);
+}
+
 .toast-enter {
   animation: toast-enter var(--duration-base) var(--ease-out-expo);
 }
@@ -297,6 +416,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* No stagger: a delay would hold elements hidden even with no motion. */
+  .rise-in,
+  .bar-grow,
+  [data-reveal] {
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
   }
 
   .group:hover .pose-body,

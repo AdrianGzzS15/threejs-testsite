@@ -1,4 +1,5 @@
 import { cx } from "class-variance-authority";
+import { tooltipAlign } from "@/components/charts/tooltipAlign";
 import { formatAxis, niceMax } from "@/lib/progress/chart";
 import type { ProgressRange, VolumeBar } from "@/lib/progress/selectors";
 
@@ -41,22 +42,24 @@ export function VolumeChart({ bars, range }: { bars: VolumeBar[]; range: Progres
 						<span key={t} aria-hidden="true" className="absolute inset-x-0 border-t border-ink-100" style={{ top: `${100 - t * 100}%` }} />
 					))}
 					<div className="relative flex h-full items-end gap-[2px]">
-						{bars.map((bar) => (
+						{bars.map((bar, i) => (
 							// The whole column is the hit target, so short bars are as easy to hover as tall ones.
+							// Keyed by position, not week: a range change keeps the bars mounted, so heights transition instead of regrowing.
 							<div
-								key={bar.start}
+								key={i}
 								tabIndex={0}
 								role="img"
 								aria-label={`${longLabel(bar.label)} · ${kg(bar.volume)}${bar.deload ? " · deload" : ""}`}
 								className="group relative flex h-full flex-1 items-end justify-center focus-visible:outline-offset-0"
 							>
 								<span
-									className={cx("block w-[70%] max-w-7 rounded-t-[4px]", bar.deload ? "bg-ink-950" : "bg-ink-400")}
-									style={{ height: `${pct(bar.volume)}%` }}
+									// §L: grows from 0 on mount (480 ms, 30 ms stagger); later height changes transition at 200 ms.
+									className={cx("bar-grow block w-[70%] max-w-7 rounded-t-[4px]", bar.deload ? "bg-ink-950" : "bg-ink-400")}
+									style={{ height: `${pct(bar.volume)}%`, "--stagger-index": i } as React.CSSProperties}
 								/>
 								<span
 									aria-hidden="true"
-									className="pointer-events-none absolute z-10 whitespace-nowrap rounded-[10px] bg-ink-950 px-2.5 py-2 text-xs text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+									className={cx("pointer-events-none absolute z-10 whitespace-nowrap rounded-[10px] bg-ink-950 px-2.5 py-2 text-xs text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100", tooltipAlign(i, bars.length))}
 									style={{ bottom: `calc(${pct(bar.volume)}% + 10px)` }}
 								>
 									{longLabel(bar.label)} · {kg(bar.volume)}

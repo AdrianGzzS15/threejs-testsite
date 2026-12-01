@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
+import { useCountUp } from "@/hooks/useCountUp";
 import { getProgramDetail } from "@/lib/data/programDetails";
 import { nextProgramSession, summarize } from "@/lib/player/summary";
 import { formatClock, formatRecord, formatVolume } from "@/lib/progress/format";
@@ -23,15 +24,22 @@ function backLabel(log: SessionLog): string {
 	return source.kind === "library" ? "Back to session" : "Back to My workouts";
 }
 
-/** §H.4. Count-up motion is left for the Step 23 motion pass. */
+/** §L: counts 0 → value over 800 ms; reduced motion shows the value straight away. */
+function CountUp({ value, format }: { value: number; format: (n: number) => string }) {
+	return <>{format(useCountUp(value))}</>;
+}
+
+const oneDecimal = (n: number) => String(Math.round(n * 10) / 10);
+
+/** §H.4. */
 export function CompletionSummary({ log, name, records, onNotes }: CompletionSummaryProps) {
 	const stats = summarize(log);
 	const next = nextProgramSession(log.source);
-	const tiles = [
-		["Duration", formatClock(stats.activeSec)],
-		["Sets", String(stats.sets)],
-		["Volume", formatVolume(stats.volumeKg)],
-		["Avg RPE", stats.avgRpe === null ? "—" : String(stats.avgRpe)],
+	const tiles: [string, number | null, (n: number) => string][] = [
+		["Duration", stats.activeSec, formatClock],
+		["Sets", stats.sets, (n) => String(Math.round(n))],
+		["Volume", stats.volumeKg, formatVolume],
+		["Avg RPE", stats.avgRpe, oneDecimal],
 	];
 
 	return (
@@ -44,10 +52,12 @@ export function CompletionSummary({ log, name, records, onNotes }: CompletionSum
 			</div>
 
 			<dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-				{tiles.map(([label, value]) => (
+				{tiles.map(([label, value, format]) => (
 					<div key={label} className="flex flex-col-reverse gap-2 rounded-2xl bg-ink-900 p-5">
 						<dt className="font-mono text-xs uppercase text-ink-400">{label}</dt>
-						<dd className="font-display text-4xl font-extrabold">{value}</dd>
+						<dd className="font-display text-4xl font-extrabold tabular-nums">
+							{value === null ? "—" : <CountUp value={value} format={format} />}
+						</dd>
 					</div>
 				))}
 			</dl>

@@ -1,3 +1,4 @@
+import { tooltipAlign } from "./tooltipAlign";
 import { cx } from "class-variance-authority";
 
 interface Point {
@@ -41,7 +42,7 @@ export function MiniBarChart({ data, domain, unit, className }: MiniBarChartProp
               />
               <span
                 aria-hidden="true"
-                className="data pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-2 whitespace-nowrap rounded-xs bg-white px-2 py-1 text-ink-950 opacity-0 shadow-overlay transition-opacity duration-[120ms] group-hover:opacity-100 group-focus-visible:opacity-100"
+                className={cx("data pointer-events-none absolute -translate-y-2 whitespace-nowrap rounded-xs bg-white px-2 py-1 text-ink-950 opacity-0 shadow-overlay transition-opacity duration-[120ms] group-hover:opacity-100 group-focus-visible:opacity-100", tooltipAlign(i, data.length))}
                 style={{ bottom: `${pct(d.value)}%` }}
               >
                 {d.label} · {fmt(d.value)} {unit}
