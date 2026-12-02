@@ -35,8 +35,13 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 		ready: false,
 	}));
 
+	// Reload when another tab writes, so this tab never saves a stale copy over its changes.
 	useEffect(() => {
-		dispatch({ type: "HYDRATE", profile: loadState(PROFILE_KEY, PROFILE_VERSION, createInitialProfile, isProfile) });
+		const hydrate = () =>
+			dispatch({ type: "HYDRATE", profile: loadState(PROFILE_KEY, PROFILE_VERSION, createInitialProfile, isProfile) });
+		hydrate();
+		window.addEventListener("storage", hydrate);
+		return () => window.removeEventListener("storage", hydrate);
 	}, []);
 
 	useEffect(() => {

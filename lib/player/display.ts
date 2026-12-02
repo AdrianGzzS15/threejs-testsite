@@ -1,6 +1,8 @@
+import { getProgramDetail } from "@/lib/data/programDetails";
 import type { InProgress } from "@/lib/logs/reducer";
+import type { SessionLog, SetLog } from "@/lib/types/log";
 import type { Dose, Session, SessionItem } from "@/lib/types/session";
-import { type PlayerState, type Progress, itemsOf } from "./machine";
+import { type PlayerState, type Progress, type SetInput, itemsOf } from "./machine";
 
 /** 45 → "45 s", 600 → "10 min", 150 → "2 min 30 s". */
 export function formatDuration(sec: number): string {
@@ -83,4 +85,37 @@ export function segmentLabel(block: Progress["blocks"][number]): string {
 /** The items after the current one, for the Up next strip. */
 export function upNext(state: PlayerState, count = 3): SessionItem[] {
 	return itemsOf(state.session).slice(state.itemIndex + 1, state.itemIndex + 1 + count);
+}
+
+/** Only announce thresholds the rest actually passes through. */
+export function restMessage(remainingSec: number, totalSec: number): string {
+	if (remainingSec <= 10 && totalSec > 10) return "10 seconds left";
+	if (remainingSec <= 30 && totalSec > 30) return "30 seconds left";
+	return "";
+}
+
+/** Weight comes from last time; reps, seconds and metres from the dose. */
+export function prefill(item: SessionItem, setIndex: number, last: SetLog[]): SetInput {
+	const { dose } = item;
+	return {
+		weightKg: (last[setIndex] ?? last.at(-1))?.weightKg,
+		reps: dose.reps,
+		seconds: dose.seconds || undefined,
+		meters: dose.meters,
+	};
+}
+
+/** "100 × 5", "12 reps", "400 m", "30 s" or "—". */
+export function describeSet(set: SetLog | SetInput | undefined): string {
+	if (!set) return "—";
+	if (set.reps !== undefined) return set.weightKg ? `${set.weightKg} × ${set.reps}` : `${set.reps} reps`;
+	if (set.meters !== undefined) return `${set.meters} m`;
+	return set.seconds !== undefined ? `${set.seconds} s` : "—";
+}
+
+/** Label for the summary's way back to where the session started. */
+export function backLabel(log: SessionLog): string {
+	const { source } = log;
+	if (source.kind === "program") return `Back to ${getProgramDetail(source.slug)?.name ?? "program"}`;
+	return source.kind === "library" ? "Back to session" : "Back to My workouts";
 }

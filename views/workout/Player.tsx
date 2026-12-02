@@ -1,37 +1,13 @@
 "use client";
 
-import {
-	useEffect,
-	useEffectEvent,
-	useMemo,
-	useReducer,
-	useState,
-} from "react";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
-import { useInProgress, useLogs } from "@/hooks/useLogs";
-import { useNow } from "@/hooks/useNow";
 import { useExitTransition } from "@/hooks/useExitTransition";
+import { usePlayer } from "@/hooks/usePlayer";
 import { useProfile } from "@/hooks/useProfile";
-import { useWorkouts } from "@/hooks/useWorkouts";
-import { formatClock, formatTarget, resumableSnapshot, upNext } from "@/lib/player/display";
-import {
-	type PlayerAction,
-	type PlayerState,
-	createPlayerState,
-	currentItem,
-	currentSet,
-	elapsed,
-	itemsOf,
-	playerReducer,
-	progress,
-	setKey,
-	toSessionLog,
-} from "@/lib/player/machine";
-import { fieldsFor, lastTime, newRecords } from "@/lib/player/summary";
-import type { PersonalRecord } from "@/lib/progress/selectors";
+import { formatClock, formatTarget, upNext } from "@/lib/player/display";
+import { elapsed, itemsOf, progress, setKey } from "@/lib/player/machine";
 import { backHref } from "@/lib/sessions/params";
-import type { SessionLog } from "@/lib/types/log";
 import type { Session } from "@/lib/types/session";
 import { AbandonedScreen } from "./components/AbandonedScreen";
 import { CompletionSummary } from "./components/CompletionSummary";
@@ -39,169 +15,53 @@ import { DemoPanel } from "./components/DemoPanel";
 import { ReadyScreen } from "./components/ReadyScreen";
 import { RestTimer } from "./components/RestTimer";
 import { SessionBar } from "./components/SessionBar";
-import { SetTable, prefill } from "./components/SetTable";
+import { SetTable } from "./components/SetTable";
 import { UpNext } from "./components/UpNext";
 
-/** Only announce thresholds the rest actually passes through. */
-function restMessage(remainingSec: number, totalSec: number): string {
-	if (remainingSec <= 10 && totalSec > 10) return "10 seconds left";
-	if (remainingSec <= 30 && totalSec > 30) return "30 seconds left";
-	return "";
-}
-
-export function Player({ session }: { session: Session }) {
-	const [state, dispatch] = useReducer(
-		playerReducer,
+export function Player({ session: initialSession }: { session: Session }) {
+	const {
+		state,
 		session,
-		createPlayerState,
-	);
-	const { inProgress, saveSnapshot, clearSnapshot } = useInProgress();
-	const { logs, appendLog, updateNotes } = useLogs();
-	const { dispatch: workoutsDispatch } = useWorkouts();
+		now,
+		item,
+		set,
+		last,
+		resting,
+		restSec,
+		announcement,
+		resumable,
+		summary,
+		run,
+		completeSet,
+		start,
+		resume,
+		startOver,
+		savePartial,
+		saveNotes,
+	} = usePlayer(initialSession);
 	const { profile } = useProfile();
-	const [summary, setSummary] = useState<{
-		log: SessionLog;
-		records: PersonalRecord[];
-	} | null>(null);
-	const [restOver, setRestOver] = useState(false);
-
-	const resting = state.status === "resting";
-	const live =
-		resting || state.status === "active" || state.status === "paused";
-	// 250 ms while resting keeps the ring smooth; 1 s is enough for the elapsed clock.
-	const now = useNow(resting ? 250 : live ? 1000 : null);
-	const item = currentItem(state);
-	const last = useMemo(() => (item ? lastTime(logs, item) : []), [logs, item]);
-	const resumable = resumableSnapshot(inProgress, session);
 
 	// §L: the outgoing exercise stays on screen for its 120 ms fade; a new set or a rest keeps the same id, so nothing replays.
 	const exercise = useExitTransition(item, (i) => i?.id);
 	// The rest panel keeps rendering while it collapses.
 	const restPanel = useExitTransition(resting && state.restEndsAt !== undefined);
 
-	/**
-	 * Every transition goes through here: the reducer is pure, so running it
-	 * ahead of `dispatch` tells us the next state for persistence without an effect.
-	 */
-	function run(...actions: PlayerAction[]) {
-		const next = actions.reduce<PlayerState>(playerReducer, state);
-		if (next === state) return;
-		actions.forEach(dispatch);
-		if (state.status === "resting" && next.status === "active")
-			setRestOver(true);
-		if (next.status === "resting") setRestOver(false);
-
-		if (next.status === "complete") {
-			const log = toSessionLog(
-				next,
-				crypto.randomUUID(),
-				next.finishedAt ?? Date.now(),
-			);
-			setSummary({ log, records: newRecords(log, logs, Date.now()) });
-			appendLog(log);
-			if (next.session.source.kind === "workout") {
-				workoutsDispatch({
-					type: "MARK_DONE",
-					id: next.session.source.id,
-					isoDate: log.finishedAt,
-				});
-			}
-			clearSnapshot();
-		} else if (next.status === "abandoned") {
-			clearSnapshot();
-		} else {
-			saveSnapshot(next);
-		}
-	}
-
-	// One timeout per rest, not a check on every tick. A sleeping tab fires it late, and REST_TICK still lands.
-	const onRestEnd = useEffectEvent(() =>
-		run({ type: "REST_TICK", now: Date.now() }),
-	);
-	const restEndsAt = resting ? state.restEndsAt : undefined;
-	useEffect(() => {
-		if (restEndsAt === undefined) return;
-		const id = setTimeout(onRestEnd, Math.max(0, restEndsAt - Date.now()));
-		return () => clearTimeout(id);
-	}, [restEndsAt]);
-
 	if (state.status === "ready") {
-		return (
-			<ReadyScreen
-				session={session}
-				resumable={resumable}
-				onStart={() => run({ type: "START", now: Date.now() })}
-				onResume={() =>
-					resumable && run({ type: "RESTORE", snapshot: resumable.snapshot })
-				}
-				onStartOver={() => {
-					clearSnapshot();
-					run({ type: "START", now: Date.now() });
-				}}
-			/>
-		);
+		return <ReadyScreen session={session} resumable={resumable} onStart={start} onResume={resume} onStartOver={startOver} />;
 	}
 
 	if (summary) {
-		return (
-			<CompletionSummary
-				log={summary.log}
-				name={profile.name}
-				records={summary.records}
-				onNotes={(notes) => updateNotes(summary.log.id, notes)}
-			/>
-		);
+		return <CompletionSummary log={summary.log} name={profile.name} records={summary.records} onNotes={saveNotes} />;
 	}
 
 	if (state.status === "abandoned") {
 		return (
-			<AbandonedScreen
-				sets={state.sets.length}
-				href={backHref(session.source)}
-				onSave={() =>
-					appendLog(toSessionLog(state, crypto.randomUUID(), Date.now()))
-				}
-				onDiscard={() => {}}
-			/>
+			<AbandonedScreen sets={state.sets.length} href={backHref(session.source)} onSave={savePartial} onDiscard={() => {}} />
 		);
 	}
 
 	const p = progress(state);
 	const items = itemsOf(session);
-	const set = currentSet(state);
-	const restSec =
-		resting && state.restEndsAt !== undefined
-			? Math.ceil(Math.max(0, state.restEndsAt - now) / 1000)
-			: 0;
-	const announcement = resting
-		? restMessage(restSec, state.restTotalSec ?? 0)
-		: restOver && item && set !== null
-			? `Rest over. Set ${set + 1} of ${item.name}.`
-			: restOver
-				? "Rest over"
-				: "";
-
-	function completeSet() {
-		if (!item) return;
-		const key = setKey(item.id, state.setIndex);
-		const weight = prefill(item, state.setIndex, last).weightKg;
-		// An untouched row logs the prefilled weight from last time.
-		const fill: PlayerAction[] =
-			!(key in state.inputs) &&
-			weight !== undefined &&
-			fieldsFor(item).includes("weightKg")
-				? [
-						{
-							type: "UPDATE_INPUT",
-							itemId: item.id,
-							setIndex: state.setIndex,
-							field: "weightKg",
-							value: weight,
-						},
-					]
-				: [];
-		run(...fill, { type: "COMPLETE_SET", now: Date.now() });
-	}
 
 	const itemSets = item ? state.sets.filter((s) => s.itemId === item.id) : [];
 	const nextItem = items[state.itemIndex + 1];

@@ -50,8 +50,12 @@ export function WorkoutsProvider({ children }: { children: ReactNode }) {
 		init,
 	);
 
+	// Reload when another tab writes, so this tab never saves a stale copy over its changes.
 	useEffect(() => {
-		dispatch({ type: "HYDRATE", state: loadWorkouts() });
+		const hydrate = () => dispatch({ type: "HYDRATE", state: loadWorkouts() });
+		hydrate();
+		window.addEventListener("storage", hydrate);
+		return () => window.removeEventListener("storage", hydrate);
 	}, []);
 
 	useEffect(() => {

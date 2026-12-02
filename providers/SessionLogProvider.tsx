@@ -56,12 +56,17 @@ export const InProgressContext = createContext<InProgressContextValue | null>(nu
 export function SessionLogProvider({ children }: { children: ReactNode }) {
 	const [{ logs, inProgress, ready }, dispatch] = useReducer(providerReducer, initial);
 
+	// Reload when another tab writes, so this tab never saves a stale copy over its changes.
 	useEffect(() => {
-		dispatch({
-			type: "HYDRATE",
-			logs: loadState(LOGS_KEY, LOGS_VERSION, () => [], isLogList),
-			inProgress: loadState(IN_PROGRESS_KEY, IN_PROGRESS_VERSION, null, isInProgress),
-		});
+		const hydrate = () =>
+			dispatch({
+				type: "HYDRATE",
+				logs: loadState(LOGS_KEY, LOGS_VERSION, () => [], isLogList),
+				inProgress: loadState(IN_PROGRESS_KEY, IN_PROGRESS_VERSION, null, isInProgress),
+			});
+		hydrate();
+		window.addEventListener("storage", hydrate);
+		return () => window.removeEventListener("storage", hydrate);
 	}, []);
 
 	// Separate effects, so saving a snapshot doesn't re-serialise every log.

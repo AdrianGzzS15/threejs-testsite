@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { useCountUp } from "@/hooks/useCountUp";
-import { getProgramDetail } from "@/lib/data/programDetails";
+import { backLabel } from "@/lib/player/display";
 import { nextProgramSession, summarize } from "@/lib/player/summary";
 import { formatClock, formatRecord, formatVolume } from "@/lib/progress/format";
 import type { PersonalRecord } from "@/lib/progress/selectors";
@@ -16,12 +16,6 @@ interface CompletionSummaryProps {
 	name: string | undefined;
 	records: PersonalRecord[];
 	onNotes: (notes: string) => void;
-}
-
-function backLabel(log: SessionLog): string {
-	const { source } = log;
-	if (source.kind === "program") return `Back to ${getProgramDetail(source.slug)?.name ?? "program"}`;
-	return source.kind === "library" ? "Back to session" : "Back to My workouts";
 }
 
 /** §L: counts 0 → value over 800 ms; reduced motion shows the value straight away. */

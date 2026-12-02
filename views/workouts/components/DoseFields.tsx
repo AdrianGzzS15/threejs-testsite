@@ -4,8 +4,7 @@ import { Select } from "@/components/ui/Select";
 import { useWorkouts } from "@/hooks/useWorkouts";
 import type { Dose } from "@/lib/types/exercise";
 import type { WorkoutItem } from "@/lib/types/workout";
-
-type WorkKey = "reps" | "seconds" | "meters";
+import { type WorkKey, workKey } from "@/lib/workouts/format";
 
 const work: Record<WorkKey, { label: string; unit: string; max: number }> = {
 	reps: { label: "Reps", unit: "reps", max: 50 },
@@ -21,12 +20,6 @@ const restOptions = [0, 30, 45, 60, 90, 120, 150, 180].map((sec) => ({
 
 const numberField =
 	"h-11 w-[72px] rounded-sm border border-ink-300 bg-white px-3 text-[15px] text-ink-950 hover:border-ink-950";
-
-function workKey(dose: Dose): WorkKey {
-	if (dose.seconds !== undefined) return "seconds";
-	if (dose.meters !== undefined) return "meters";
-	return "reps";
-}
 
 export function DoseFields({
 	item,

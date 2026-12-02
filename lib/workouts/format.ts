@@ -13,3 +13,12 @@ export function formatDose(dose: Dose): string {
 	if (dose.note) parts.push(dose.note);
 	return parts.join(" · ");
 }
+
+export type WorkKey = "reps" | "seconds" | "meters";
+
+/** Which field a dose measures its work in. */
+export function workKey(dose: Dose): WorkKey {
+	if (dose.seconds !== undefined) return "seconds";
+	if (dose.meters !== undefined) return "meters";
+	return "reps";
+}

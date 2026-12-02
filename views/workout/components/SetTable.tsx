@@ -4,30 +4,13 @@ import { cx } from "class-variance-authority";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { type InputField, type PlayerState, type SetInput, setKey } from "@/lib/player/machine";
+import { describeSet, prefill } from "@/lib/player/display";
+import { type InputField, type PlayerState, setKey } from "@/lib/player/machine";
 import { fieldsFor, isBodyweight } from "@/lib/player/summary";
 import type { SetLog } from "@/lib/types/log";
 import type { SessionItem } from "@/lib/types/session";
 
 const LABEL: Record<InputField, string> = { weightKg: "Kg", reps: "Reps", seconds: "Sec", meters: "M" };
-
-/** Weight comes from last time; reps, seconds and metres from the dose. */
-export function prefill(item: SessionItem, setIndex: number, last: SetLog[]): SetInput {
-	const { dose } = item;
-	return {
-		weightKg: (last[setIndex] ?? last.at(-1))?.weightKg,
-		reps: dose.reps,
-		seconds: dose.seconds || undefined,
-		meters: dose.meters,
-	};
-}
-
-const describeSet = (set: SetLog | SetInput | undefined) => {
-	if (!set) return "—";
-	if (set.reps !== undefined) return set.weightKg ? `${set.weightKg} × ${set.reps}` : `${set.reps} reps`;
-	if (set.meters !== undefined) return `${set.meters} m`;
-	return set.seconds !== undefined ? `${set.seconds} s` : "—";
-};
 
 interface SetTableProps {
 	item: SessionItem;

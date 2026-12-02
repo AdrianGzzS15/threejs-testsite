@@ -2,6 +2,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
+import { createPlayerState, playerReducer } from "@/lib/player/machine";
 import type { Session } from "@/lib/types/session";
 import { AppProviders } from "@/providers/AppProviders";
 import { Player } from "./Player";
@@ -61,5 +62,33 @@ describe("Player", () => {
 		const logs = JSON.parse(localStorage.getItem("kinetic.logs") ?? "null");
 		expect(JSON.stringify(logs)).toContain('"status":"complete"');
 		expect(localStorage.getItem("kinetic.inProgress")).toBeNull();
+	});
+
+	it("resumes a snapshot whose session was edited since, using the snapshot's items", async () => {
+		const item = (id: string, block: string, name: string) => ({ id, block, name, dose: { sets: 1, reps: 5, restSec: 0 } });
+		const before: Session = {
+			...session,
+			blocks: [
+				{ label: "A", items: [item("a", "A", "Alpha")] },
+				{ label: "B", items: [item("b", "B", "Bravo")] },
+				{ label: "C", items: [item("c", "C", "Charlie")] },
+			],
+		};
+		// Left on Bravo; then Bravo was removed from the workout.
+		const snapshot = playerReducer(playerReducer(createPlayerState(before), { type: "START", now: 0 }), { type: "GOTO_ITEM", index: 1 });
+		localStorage.setItem("kinetic.inProgress", JSON.stringify({ version: 1, data: { snapshot, savedAt: 0 } }));
+		const after: Session = { ...before, blocks: [before.blocks[0], before.blocks[2]] };
+
+		const user = userEvent.setup();
+		render(
+			<AppProviders>
+				<Player session={after} />
+			</AppProviders>,
+		);
+		await user.click(await screen.findByRole("button", { name: "Resume" }));
+
+		expect(screen.getByText(/Exercise 2 of 3/)).toBeTruthy();
+		await user.click(screen.getByRole("button", { name: "Next exercise" }));
+		expect(screen.getByRole("heading", { level: 2, name: "Charlie" })).toBeTruthy();
 	});
 });
